@@ -15,4 +15,11 @@ public class ToolRegistry {
     public List<ChatCompletionTool> getDefinitions() {
         return tools.values().stream().map(Tool::getDefinition).toList();
     }
+    public Tool getTool(String name) {
+        return tools.get(name);
+    }
+    public boolean hasTool(String name) {
+        return tools.containsKey(name);
+    }
+
 }

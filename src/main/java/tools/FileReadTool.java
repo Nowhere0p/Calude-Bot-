@@ -1,14 +1,18 @@
 package tools;
 
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.List;
 import java.util.Map;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.openai.core.JsonValue;
 import com.openai.models.FunctionDefinition;
 import com.openai.models.FunctionParameters;
 import com.openai.models.chat.completions.ChatCompletionTool;
 
 public class FileReadTool implements Tool {
+    private static final ObjectMapper objectMapper = new ObjectMapper();
 	
 	@Override
 	public   ChatCompletionTool getDefinition() {
@@ -34,4 +38,15 @@ public class FileReadTool implements Tool {
                     ).build();
 		
 	}
+    public String execute(String input) {
+        try {
+            var jsonNode = objectMapper.readTree(input);
+            String filePath = jsonNode.get("file_path").asText();
+            String content = Files.readString(Paths.get(filePath));
+            System.out.println(content);
+            return content;
+        } catch (Exception e) {
+            return "Error reading file: " + e.getMessage();
+        }
+    }
 }
