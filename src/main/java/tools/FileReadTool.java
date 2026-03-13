@@ -43,7 +43,7 @@ public class FileReadTool implements Tool {
             var jsonNode = objectMapper.readTree(input);
             String filePath = jsonNode.get("file_path").asText();
             String content = Files.readString(Paths.get(filePath));
-            System.out.println(content);
+            // System.out.println(content);
             return content;
         } catch (Exception e) {
             return "Error reading file: " + e.getMessage();
