@@ -81,7 +81,7 @@ public class Main {
           messages.add(ChatCompletionMessageParam
             .ofAssistant(ChatCompletionAssistantMessageParam.builder()
             .role(JsonValue.from("assistant"))
-            .content(response.choices().get(0).message().content().orElse(null))
+            .content(response.choices().get(0).message().content().orElse(""))
             .toolCalls(toolsOpt.get())
         .build()));
 
