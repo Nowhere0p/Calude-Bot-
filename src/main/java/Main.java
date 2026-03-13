@@ -30,7 +30,7 @@ public class Main {
         messages.add(ChatCompletionMessageParam
             .ofUser(ChatCompletionUserMessageParam.builder()
             .role(JsonValue.from("user"))
-            .content(args[0])
+            .content(args[1])
         .build()));
 
         String apiKey = System.getenv("OPENROUTER_API_KEY");
