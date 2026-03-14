@@ -12,6 +12,7 @@ import com.openai.models.chat.completions.ChatCompletionAssistantMessageParam;
 import com.openai.models.chat.completions.ChatCompletionCreateParams;
 import com.openai.models.chat.completions.ChatCompletionMessageParam;
 import com.openai.models.chat.completions.ChatCompletionMessageToolCall;
+import com.openai.models.chat.completions.ChatCompletionToolMessageParam;
 import com.openai.models.chat.completions.ChatCompletionUserMessageParam;
 
 import tools.FileReadTool;
@@ -26,12 +27,7 @@ public class Main {
             System.exit(1);
         }
 
-      List<ChatCompletionMessageParam> messages = new ArrayList<>();
-        messages.add(ChatCompletionMessageParam
-            .ofUser(ChatCompletionUserMessageParam.builder()
-            .role(JsonValue.from("user"))
-            .content(args[1])
-        .build()));
+        String prompt = args[1];
 
         String apiKey = System.getenv("OPENROUTER_API_KEY");
         String baseUrl = System.getenv("OPENROUTER_BASE_URL");
@@ -51,14 +47,14 @@ public class Main {
                 .apiKey(apiKey)
                 .baseUrl(baseUrl)
                 .build();
+        var paramBuilder = ChatCompletionCreateParams.builder()
+                        .model("anthropic/claude-haiku-4.5")
+                        .addUserMessage(prompt)
+                        .tools(toolRegistry.getDefinitions());
     while (true) {
         
         ChatCompletion response = client.chat().completions().create(
-                ChatCompletionCreateParams.builder()
-                        .model("anthropic/claude-haiku-4.5")
-                        .messages(messages)
-                        .tools(toolRegistry.getDefinitions())
-                        .build()
+               paramBuilder.build()
         );
       
 
@@ -66,36 +62,39 @@ public class Main {
             throw new RuntimeException("no choices in response");
         }    
         var choice =response.choices().get(0);
-        var toolsOpt= choice.message().toolCalls();
+        var assistantMessage = choice.message();
+        paramBuilder.addMessage(assistantMessage);
+        var toolsOpt= assistantMessage.toolCalls();
       
         if(toolsOpt.isPresent() && !toolsOpt.get().isEmpty()) {
             var toolCalls = toolsOpt.get();
             for(var toolCall : toolCalls) {
-                handleToolExecution(toolCall);
-            }
+               var result = handleToolExecution(toolCall);
+               var toolResponseMessage = ChatCompletionMessageParam.ofTool(ChatCompletionToolMessageParam.builder()
+                                        .toolCallId(toolCall.id())
+                                        .content(result)
+                                        .build());
+                paramBuilder.addMessage(toolResponseMessage);
+        }
         } else {
-             System.out.print(choice.message().content().orElse(""));
+             System.out.print(assistantMessage.content().orElse(""));
             break;
         }
 
-          messages.add(ChatCompletionMessageParam
-            .ofAssistant(ChatCompletionAssistantMessageParam.builder()
-            .role(JsonValue.from("assistant"))
-            .content(response.choices().get(0).message().content().orElse(""))
-            .toolCalls(toolsOpt.get())
-        .build()));
+          
 
         }
     }
         
        
-    private static void handleToolExecution(ChatCompletionMessageToolCall toolCall) {
+    private static String handleToolExecution(ChatCompletionMessageToolCall toolCall) {
             String toolName = toolCall.function()._name().asStringOrThrow();
             if(!toolRegistry.hasTool(toolName)) {
                 System.err.println("No tool found with name: " + toolName);
-                return;
+                return "Error: No tool found with name: " + toolName;
             }
             Tool tool = toolRegistry.getTool(toolName);
             String result = tool.execute(toolCall.function().arguments());    
+            return result;
         }
 }
