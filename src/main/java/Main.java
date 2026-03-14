@@ -1,23 +1,16 @@
-
-import java.util.*;
-
-import com.fasterxml.jackson.core.JsonFactoryBuilder;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.openai.client.OpenAIClient;
 import com.openai.client.okhttp.OpenAIOkHttpClient;
-import com.openai.core.JsonField;
-import com.openai.core.JsonValue;
 import com.openai.models.chat.completions.ChatCompletion;
-import com.openai.models.chat.completions.ChatCompletionAssistantMessageParam;
 import com.openai.models.chat.completions.ChatCompletionCreateParams;
 import com.openai.models.chat.completions.ChatCompletionMessageParam;
 import com.openai.models.chat.completions.ChatCompletionMessageToolCall;
 import com.openai.models.chat.completions.ChatCompletionToolMessageParam;
-import com.openai.models.chat.completions.ChatCompletionUserMessageParam;
 
 import tools.FileReadTool;
 import tools.Tool;
 import tools.ToolRegistry;
+import tools.WriteTool;
 
 public class Main {
     static ToolRegistry toolRegistry;
@@ -41,6 +34,7 @@ public class Main {
 /*-------------  Handle Tool Registration ----------------*/
         toolRegistry = new ToolRegistry();
         toolRegistry.addTool(new FileReadTool());
+        toolRegistry.addTool(new WriteTool());
 
 /*-------------  Initialize OpenAI Client ----------------*/
         OpenAIClient client = OpenAIOkHttpClient.builder()
