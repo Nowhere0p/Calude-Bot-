@@ -7,6 +7,7 @@ import com.openai.models.chat.completions.ChatCompletionMessageParam;
 import com.openai.models.chat.completions.ChatCompletionMessageToolCall;
 import com.openai.models.chat.completions.ChatCompletionToolMessageParam;
 
+import tools.BashTool;
 import tools.FileReadTool;
 import tools.Tool;
 import tools.ToolRegistry;
@@ -35,6 +36,7 @@ public class Agent {
         toolRegistry = new ToolRegistry();
         toolRegistry.addTool(new FileReadTool());
         toolRegistry.addTool(new WriteTool());
+        toolRegistry.addTool(new BashTool());
 
 /*-------------  Initialize OpenAI Client ----------------*/
         OpenAIClient client = OpenAIOkHttpClient.builder()
@@ -92,3 +94,29 @@ public class Agent {
             return result;
         }
 }
+
+/*----- LLM RESPONSE -----
+
+{
+  "choices": [
+    {
+      "index": 0,
+      "message": {
+        "role": "assistant",
+        "content": null,
+        "tool_calls": [
+          {
+            "id": "call_abc123",
+            "type": "function",
+            "function": {
+              "name": "Read",
+              "arguments": "{\"file_path\": \"/path/to/file.txt\"}"
+            }
+          }
+        ]
+      },
+      "finish_reason": "tool_calls"
+    }
+  ]
+}
+*/

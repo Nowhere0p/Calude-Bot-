@@ -14,6 +14,25 @@ import com.openai.models.chat.completions.ChatCompletionTool;
 public class FileReadTool implements Tool {
     private static final ObjectMapper objectMapper = new ObjectMapper();
 	
+    /*
+    {
+  "type": "function",
+  "function": {
+    "name": "Read",
+    "description": "Read and return the contents of a file",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "file_path": {
+          "type": "string",
+          "description": "The path to the file to read"
+        }
+      },
+      "required": ["file_path"]
+    }
+  }
+}
+    */
 	@Override
 	public   ChatCompletionTool getDefinition() {
 		return ChatCompletionTool.builder()
