@@ -1,35 +1,45 @@
-[![progress-banner](https://backend.codecrafters.io/progress/claude-code/bca8ee9d-76de-41f5-8dd5-d6b9b4f9eb76)](https://app.codecrafters.io/users/codecrafters-bot?r=2qF)
+## My Implementation – Build Your Own Claude Code
 
-This is a starting point for Java solutions to the
-["Build Your own Claude Code" Challenge](https://codecrafters.io/challenges/claude-code).
+This repository contains my Java implementation of the **"Build Your Own Claude Code"** challenge from CodeCrafters.
 
-Claude Code is an AI coding assistant that uses Large Language Models (LLMs) to
-understand code and perform actions through tool calls. In this challenge,
-you'll build your own Claude Code from scratch by implementing an LLM-powered
-coding assistant.
+In this project, I built a simplified version of an AI coding assistant similar to **Claude Code**, which uses Large Language Models (LLMs) to understand code and perform actions through tool calls.
 
-Along the way you'll learn about HTTP RESTful APIs, OpenAI-compatible tool
-calling, agent loop, and how to integrate multiple tools into an AI assistant.
+### What this project demonstrates
 
-**Note**: If you're viewing this repo on GitHub, head over to
-[codecrafters.io](https://codecrafters.io) to try the challenge.
+* Building an LLM-powered coding assistant
+* Implementing OpenAI-compatible tool calling
+* Designing an agent loop that interacts with tools
+* Integrating multiple tools into an AI assistant
 
-# Passing the first stage
+### How it works
 
-The entry point for your `claude-code` implementation is in
-`src/main/java/Main.java`. Study and uncomment the relevant code, and submit to
-pass the first stage:
+The entry point of the program is located at:
 
-```sh
+`src/main/java/Main.java`
+
+The assistant processes requests, communicates with an LLM API, and executes tool calls based on the model’s responses.
+
+### Running the project
+
+1. Make sure **Maven (`mvn`)** is installed.
+2. Run the program using:
+
+```
+./your_program.sh
+```
+
+3. Submit the solution to CodeCrafters:
+
+```
 codecrafters submit
 ```
 
-# Stage 2 & beyond
+### Learning outcomes
 
-Note: This section is for stages 2 and beyond.
+Through this challenge, I explored how modern AI coding assistants work internally, including how they:
 
-1. Ensure you have `mvn` installed locally.
-2. Run `./your_program.sh` to run your program, which is implemented in
-   `src/main/java/Main.java`.
-3. Run `codecrafters submit` to submit your solution to CodeCrafters. Test
-   output will be streamed to your terminal.
+* interpret user prompts,
+* decide when to call tools,
+* and iterate through an agent loop to complete tasks.
+
+This repository represents my progress and solutions for the **CodeCrafters Claude Code challenge**.
