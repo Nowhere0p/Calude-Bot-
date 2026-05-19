@@ -1,4 +1,8 @@
 package agent; 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Scanner;
+
 import com.openai.client.OpenAIClient;
 import com.openai.client.okhttp.OpenAIOkHttpClient;
 import com.openai.models.chat.completions.ChatCompletion;
@@ -16,12 +20,12 @@ import tools.WriteTool;
 public class Agent {
     static ToolRegistry toolRegistry;
     public static void runAgent(String[] args) {
-        if (args.length < 2 || !"-p".equals(args[0])) {
-            System.err.println("Usage: program -p <prompt>");
-            System.exit(1);
-        }
+        // if (args.length < 2 || !"-p".equals(args[0])) {
+        //     System.err.println("Usage: program -p <prompt>");
+        //     System.exit(1);
+        // }
 
-        String prompt = args[1];
+        String prompt ="";
 
         String apiKey = System.getenv("OPENROUTER_API_KEY");
         String baseUrl = System.getenv("OPENROUTER_BASE_URL");
@@ -31,6 +35,7 @@ public class Agent {
 
         if (apiKey == null || apiKey.isEmpty()) {
             throw new RuntimeException("OPENROUTER_API_KEY is not set");
+            // apiKey = "<--secret key--->";
         }
 /*-------------  Handle Tool Registration ----------------*/
         toolRegistry = new ToolRegistry();
@@ -43,44 +48,88 @@ public class Agent {
                 .apiKey(apiKey)
                 .baseUrl(baseUrl)
                 .build();
-        var paramBuilder = ChatCompletionCreateParams.builder()
-                        .model("anthropic/claude-haiku-4.5")
-                        .addUserMessage(prompt)
-                        .tools(toolRegistry.getDefinitions());
-    while (true) {
-        
-        ChatCompletion response = client.chat().completions().create(
-               paramBuilder.build()
-        );
-      
+     
+      Scanner sc = new Scanner(System.in);
 
-        if (response.choices().isEmpty()) {
-            throw new RuntimeException("no choices in response");
-        }    
-        var choice =response.choices().get(0);
-        var assistantMessage = choice.message();
-        paramBuilder.addMessage(assistantMessage);
-        var toolsOpt= assistantMessage.toolCalls();
-      
-        if(toolsOpt.isPresent() && !toolsOpt.get().isEmpty()) {
-            var toolCalls = toolsOpt.get();
-            for(var toolCall : toolCalls) {
-               var result = handleToolExecution(toolCall);
-               var toolResponseMessage = ChatCompletionMessageParam.ofTool(ChatCompletionToolMessageParam.builder()
-                                        .toolCallId(toolCall.id())
-                                        .content(result)
-                                        .build());
-                paramBuilder.addMessage(toolResponseMessage);
-        }
-        } else {
-             System.out.print(assistantMessage.content().orElse(""));
+List<ChatCompletionMessageParam> messages = new ArrayList<>();
+
+messages.add(
+    ChatCompletionMessageParam.ofDeveloper(
+        com.openai.models.chat.completions.ChatCompletionDeveloperMessageParam
+            .builder()
+            .content(
+                "You are an expert about cars. " +
+                "Only answer car-related questions."
+            )
+            .build()
+    )
+);
+
+while (true) {
+
+        System.out.print("You: ");
+
+        prompt = sc.nextLine();
+
+        if (prompt.equalsIgnoreCase("exit")) {
             break;
         }
 
-          
+        messages.add(
+            ChatCompletionMessageParam.ofUser(
+                com.openai.models.chat.completions.ChatCompletionUserMessageParam
+                    .builder()
+                    .content(prompt)
+                    .build()
+            )
+        );
 
-        }
+      var builder = ChatCompletionCreateParams.builder()
+            .model("baidu/cobuddy:free")
+            // .tools(toolRegistry.getDefinitions())
+            ;
+
+    for (var msg : messages) {
+        builder.addMessage(msg);
     }
+
+    var stream = client.chat()
+            .completions()
+            .createStreaming(builder.build());
+
+    System.out.print("\nAssistant: ");
+
+    StringBuilder fullResponse = new StringBuilder();
+
+    stream.stream().forEach(chunk -> {
+
+        if (chunk.choices().isEmpty()) {
+            return;
+        }
+
+        var delta = chunk.choices().get(0).delta();
+
+        delta.content().ifPresent(content -> {
+            System.out.print(content);
+            System.out.flush();
+
+            fullResponse.append(content);
+        });
+    });
+
+    System.out.println();
+
+    messages.add(
+        ChatCompletionMessageParam.ofAssistant(
+            com.openai.models.chat.completions
+                .ChatCompletionAssistantMessageParam
+                .builder()
+                .content(fullResponse.toString())
+                .build()
+        )
+      );
+    }
+  }
         
        
     private static String handleToolExecution(ChatCompletionMessageToolCall toolCall) {
